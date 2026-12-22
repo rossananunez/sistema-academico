@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema académico</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#173041;background:#f4f6f5;font-size:15px}
+*{box-sizing:border-box}body{margin:0}header{background:#163d41;color:white;padding:24px max(24px,calc((100% - 1136px)/2));display:flex;align-items:center;gap:15px}header .mark{width:43px;height:43px;border:1px solid #81ac9d;border-radius:10px;display:grid;place-items:center;font-size:23px}h1{font-size:24px;margin:0;font-weight:650;letter-spacing:-.5px}header p{margin:3px 0 0;color:#c2dbd2;font-size:13px}main{max-width:1184px;margin:0 auto;padding:28px 24px 44px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}.stat,.panel{background:white;border:1px solid #dae3df;border-radius:12px;box-shadow:0 2px 5px #153e4110}.stat{padding:18px 20px;border-top:4px solid #527575}.stat:nth-child(2){border-top-color:#237a59}.stat:nth-child(3){border-top-color:#ba604b}.stat span{display:block;color:#50635f;font-size:13px;font-weight:600}.stat strong{display:block;font-size:34px;font-weight:650;margin-top:5px;line-height:1.1;font-variant-numeric:tabular-nums}.workspace{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start}.panel{padding:22px}h2{margin:0 0 18px;font-size:18px;letter-spacing:-.2px}.field{margin-bottom:14px}label{display:block;font-size:13px;font-weight:650;margin-bottom:5px}input{font:inherit;width:100%;border:1px solid #c8d5d1;background:white;border-radius:7px;padding:10px;color:#173041;min-width:0}input:focus{outline:2px solid #4d968a;outline-offset:1px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.preview{background:#f0f5f3;border:1px solid #dce7e1;border-radius:8px;padding:12px;margin-bottom:15px;font-size:13px;line-height:1.5}.preview strong{font-size:17px}button{font:inherit;font-weight:650;cursor:pointer;width:100%;background:#1a6158;color:white;border:0;border-radius:7px;padding:11px}button:hover{background:#164d46}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th{text-align:left;color:#596b67;background:#f0f4f2;font-size:12px;font-weight:650}th,td{padding:11px 9px;border-bottom:1px solid #e5ece8}td:first-child{white-space:normal;min-width:120px;font-weight:600}td.num{text-align:center;font-variant-numeric:tabular-nums}.badge{display:inline-block;border-radius:5px;padding:5px 7px;font-weight:650;font-size:12px}.approved{background:#e2f3e9;color:#1c6847}.failed{background:#fce9e5;color:#9b4334}.empty{text-align:center;color:#62736e;padding:40px 12px;white-space:normal}.notice{border-radius:8px;padding:13px 15px;margin-bottom:15px;background:#e5f3e9;color:#205c3c}.error{background:#fbe8e5;color:#8c3429}.mode{background:#f9f0d7;color:#684d12}.rules{margin:17px 0 0;color:#586b66;font-size:12px;line-height:1.6}.rules summary{font-weight:600;cursor:pointer}.rules ul{padding-left:18px;margin:7px 0 0}.table-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:16px}.table-heading h2{margin:0}.muted{font-size:12px;color:#63716e}footer{margin-top:24px;font-size:12px;color:#657771;text-align:center}[hidden]{display:none!important}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:28px}main{padding:18px 12px}.panel{padding:16px}header{padding:18px 16px}}@media(max-width:400px){.stat span{font-size:11px}.stat strong{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div class="mark" aria-hidden="true">∑</div><div><h1>Sistema académico</h1><p>Registro de calificaciones y asistencia</p></div></header>
+<main>
+{% if local %}<div class="notice mode">Modo de prueba local (SQLite). No conectado a Turso.</div>{% endif %}
+{% if error %}<div class="notice error" role="alert">{{ error }}</div>{% elif guardado %}<div class="notice" role="status">Estudiante guardado. Puedes registrar otro a continuación.</div>{% endif %}
+<section class="stats" aria-label="Resumen académico">
+<div class="stat"><span>Total de estudiantes</span><strong>{{ cant_total if cant_total is not none else '—' }}</strong></div>
+<div class="stat"><span>Aprobados</span><strong>{{ cant_aprobados if cant_aprobados is not none else '—' }}</strong></div>
+<div class="stat"><span>Reprobados</span><strong>{{ cant_reprobados if cant_reprobados is not none else '—' }}</strong></div>
+</section>
+<div class="workspace">
+<section class="panel"><h2>Registrar estudiante</h2>
+<form method="post" id="form">
+<div class="field"><label for="alumno">Nombre del estudiante</label><input id="alumno" name="alumno" placeholder="Nombres y apellidos" maxlength="150" required value="{{ datos.get('alumno','') }}"></div>
+<div class="pair">
+<div class="field"><label for="parcial_1">Medio ciclo / 10</label><input id="parcial_1" name="parcial_1" type="number" min="0" max="10" step="0.01" required placeholder="0.00" value="{{ datos.get('parcial_1','') }}"></div>
+<div class="field"><label for="parcial_2">Fin de ciclo / 10</label><input id="parcial_2" name="parcial_2" type="number" min="0" max="10" step="0.01" required placeholder="0.00" value="{{ datos.get('parcial_2','') }}"></div>
+</div>
+<div class="field"><label for="porcentaje_asistencia">Asistencia (%)</label><input id="porcentaje_asistencia" name="porcentaje_asistencia" type="number" min="0" max="100" step="0.01" required placeholder="0–100" value="{{ datos.get('porcentaje_asistencia','') }}"></div>
+<div class="field" id="recuperacion"><label for="nota_supletorio">Nota de recuperación / 10 (si corresponde)</label><input id="nota_supletorio" name="nota_supletorio" type="number" min="0" max="10" step="0.01" placeholder="0.00" value="{{ datos.get('nota_supletorio','') }}"></div>
+<div class="preview" aria-live="polite">Promedio: <strong id="promedio">—</strong><div id="estado">Completa las notas y la asistencia.</div></div>
+<button type="submit">Guardar estudiante</button>
+</form>
+<details class="rules"><summary>Reglas de evaluación</summary><ul><li>Asistencia menor que 70%: reprueba por faltas.</li><li>Promedio ≥ 7: aprueba.</li><li>Promedio de 5 a menos de 7: recuperación; aprueba con 7 o más.</li><li>Promedio menor que 5: reprueba por notas.</li></ul></details>
+</section>
+<section class="panel"><div class="table-heading"><h2>Estudiantes registrados</h2><span class="muted">{{ 'Base local' if local else 'Turso · libSQL' }}</span></div>
+<div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Medio</th><th>Fin</th><th>Asist.</th><th>Prom.</th><th>Recup.</th><th>Resultado</th></tr></thead>
+<tbody>
+{% for e in estudiantes or [] %}
+<tr><td>{{ e[1] }}</td><td class="num">{{ '%.2f'|format(e[2]) }}</td><td class="num">{{ '%.2f'|format(e[3]) }}</td><td class="num">{{ '%g'|format(e[4]) }}%</td><td class="num"><strong>{{ '%.3f'|format(e[5]) }}</strong></td><td class="num">{{ '%.2f'|format(e[6]) if e[6] is not none else '—' }}</td><td><span class="badge {{ 'approved' if e[8] else 'failed' }}">{{ e[7] }}</span></td></tr>
+{% else %}<tr><td colspan="7" class="empty">{{ 'No se pudo cargar el listado.' if estudiantes is none else 'Aún no hay estudiantes registrados. Agrega el primero desde el formulario.' }}</td></tr>{% endfor %}
+</tbody></table></div></section></div>
+<footer>Sistema de evaluación académica</footer>
+</main>
+<script>
+const ids=['parcial_1','parcial_2','porcentaje_asistencia','nota_supletorio'];
+const [a,b,s,r]=ids.map(id=>document.getElementById(id));
+const valid=e=>e.value!==''&&e.validity.valid;
+const cent=e=>Math.round(Number(e.value)*100);
+function update(){
+ const ok=valid(a)&&valid(b)&&valid(s);
+ const sum=cent(a)+cent(b);
+ const attendance=cent(s);
+ const recovery=ok&&attendance>=7000&&sum>=1000&&sum<1400;
+ document.getElementById('recuperacion').hidden=!recovery;
+ r.required=recovery;r.disabled=!recovery;
+ document.getElementById('promedio').textContent=valid(a)&&valid(b)?(sum/200).toFixed(3)+' / 10':'—';
+ let state='Completa las notas y la asistencia.';
+ if(ok){
+   if(attendance<7000)state='Reprueba por faltas';
+   else if(sum>=1400)state='Aprueba';
+   else if(sum<1000)state='Reprueba por notas';
+   else if(!valid(r))state='Debe dar la prueba de recuperación';
+   else state=cent(r)>=700?'Aprueba en recuperación':'Reprueba en recuperación';
+ }
+ document.getElementById('estado').textContent=state;
+}
+ids.forEach(id=>document.getElementById(id).addEventListener('input',update));update();
+</script>
+</body></html>

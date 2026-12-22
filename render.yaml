@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: sistema-academico
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python -m unittest discover -v
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.12
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
